@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+
+  <!--
+    Identium Reader Demo — minimal WPF reference application that demonstrates
+    the four core operations of the Identium UHF RFID reader SDK
+    (ModuleAPI.dll):
+
+      • Connect / disconnect
+      • Antenna selection + per-port power control
+      • Single-tag read
+      • Continuous inventory (start / stop)
+
+    Build instructions (Windows + Visual Studio 2019/2022 or .NET SDK 6+):
+
+      1. Copy ModuleAPI.dll from the SDK (or from the ReaderSense bridge
+         folder at ReaderManagerApp/bridge/ModuleAPI.dll) into this folder
+         alongside this .csproj file.
+      2. dotnet build IdentiumReaderDemo.csproj -c Release
+         (or open IdentiumReaderDemo.sln in Visual Studio and Build → Build Solution)
+      3. Run bin/Release/net48/IdentiumReaderDemo.exe
+
+    The vendor ModuleAPI.dll targets .NET Framework 4.8 — this project
+    deliberately matches that target so the SDK loads without binding-redirect
+    drama. The same exe runs unmodified under Mono on macOS / Linux for the
+    network-TCP code path; USB-HID and COM paths need real Windows.
+  -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>IdentiumReaderDemo</AssemblyName>
+    <RootNamespace>IdentiumReaderDemo</RootNamespace>
+    <Nullable>disable</Nullable>
+    <LangVersion>9.0</LangVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <UseWindowsForms>false</UseWindowsForms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Vendor SDK — drop ModuleAPI.dll into this folder before building. -->
+    <Reference Include="ModuleAPI">
+      <HintPath>ModuleAPI.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,11 @@
+# Build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Vendor DLL — drop this into the folder before building. We don't
+# track it here because the canonical copy lives at
+# ../ReaderManagerApp/bridge/ModuleAPI.dll.
+ModuleAPI.dll

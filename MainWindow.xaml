@@ -1,0 +1,292 @@
+<Window x:Class="IdentiumReaderDemo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:IdentiumReaderDemo"
+        Title="Identium Reader Demo"
+        Width="1080" Height="720"
+        MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        TextOptions.TextFormattingMode="Display"
+        FontFamily="Segoe UI"
+        Foreground="{StaticResource InkBrush}">
+
+  <Window.Resources>
+    <!-- Antenna row template. Each row has: enable check, label, power input + dBm hint. -->
+    <DataTemplate x:Key="AntennaRowTemplate" DataType="{x:Type local:AntennaRow}">
+      <Border Background="{StaticResource Surface2Brush}"
+              BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+              CornerRadius="6" Padding="10,7" Margin="0,0,0,5">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="60"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="80"/>
+            <ColumnDefinition Width="50"/>
+          </Grid.ColumnDefinitions>
+          <CheckBox Grid.Column="0" IsChecked="{Binding Enabled, Mode=TwoWay}"
+                    Style="{StaticResource DarkCheckBox}" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="1" Text="{Binding Label}" Margin="8,0,0,0"
+                     Foreground="{StaticResource InkBrush}" FontWeight="Bold" FontSize="12"
+                     VerticalAlignment="Center" FontFamily="Consolas"/>
+          <Border Grid.Column="2" CornerRadius="4" Padding="6,1" Margin="6,0,0,0"
+                  VerticalAlignment="Center"
+                  Background="{Binding ConnectedBg}">
+            <TextBlock Text="{Binding ConnectedLabel}"
+                       Foreground="{Binding ConnectedFg}"
+                       FontFamily="Consolas" FontSize="9" FontWeight="Bold"/>
+          </Border>
+          <TextBlock Grid.Column="3" Text="Read Power"
+                     Foreground="{StaticResource MutedBrush}" FontSize="11"
+                     HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0"/>
+          <TextBox Grid.Column="4" Text="{Binding ReadPower, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   Style="{StaticResource DarkTextBox}" HorizontalContentAlignment="Right"
+                   IsEnabled="{Binding Enabled}"/>
+          <TextBlock Grid.Column="5" Text="{Binding ReadPowerDbm}"
+                     Foreground="{StaticResource VioletBrush}" FontFamily="Consolas" FontSize="11"
+                     VerticalAlignment="Center" HorizontalAlignment="Right" Margin="4,0,0,0"/>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid Margin="14">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>   <!-- header -->
+      <RowDefinition Height="Auto"/>   <!-- connection + antennas row -->
+      <RowDefinition Height="*"/>      <!-- inventory -->
+      <RowDefinition Height="Auto"/>   <!-- footer log -->
+    </Grid.RowDefinitions>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         Header bar — title left, connection status pill right.
+         ════════════════════════════════════════════════════════════════════ -->
+    <Grid Grid.Row="0" Margin="0,0,0,12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <StackPanel Orientation="Horizontal">
+        <Border Background="#1F1B3D" BorderBrush="{StaticResource VioletBrush}"
+                BorderThickness="1" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
+          <TextBlock Text="IDENTIUM" Foreground="{StaticResource VioletBrush}"
+                     FontWeight="Bold" FontSize="11"
+                     FontFamily="Consolas"/>
+        </Border>
+        <TextBlock Text="Reader Demo" Margin="10,0,0,0" VerticalAlignment="Center"
+                   Foreground="{StaticResource InkBrush}" FontSize="20" FontWeight="Bold"/>
+        <TextBlock Text="v1.0" Margin="8,4,0,0" VerticalAlignment="Center"
+                   Foreground="{StaticResource MutedSoftBrush}" FontSize="10" FontFamily="Consolas"/>
+      </StackPanel>
+      <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}"
+              BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+              CornerRadius="20" Padding="12,5">
+        <StackPanel Orientation="Horizontal">
+          <Ellipse x:Name="ConnStatusEllipse" Width="9" Height="9"
+                   Fill="{StaticResource MutedSoftBrush}" VerticalAlignment="Center"/>
+          <TextBlock x:Name="ConnStatusText" Text="Disconnected" Margin="7,0,0,0"
+                     Foreground="{StaticResource MutedBrush}" FontSize="11"
+                     FontFamily="Consolas" VerticalAlignment="Center"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         Row 1 — Connection card (left) + Antennas card (right)
+         ════════════════════════════════════════════════════════════════════ -->
+    <Grid Grid.Row="1" Margin="0,0,0,12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="320"/>
+        <ColumnDefinition Width="14"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <!-- Connection card -->
+      <Border Grid.Column="0" Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="CONNECTION" Style="{StaticResource CardTitle}"
+                     Foreground="{StaticResource VioletBrush}" FontFamily="Consolas"/>
+          <TextBlock Text="Reader Address" Style="{StaticResource FieldLabel}"/>
+          <TextBox x:Name="IpBox" Style="{StaticResource DarkTextBox}" Text="192.168.1.100"/>
+          <Grid Margin="0,9,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="8"/>
+              <ColumnDefinition Width="110"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+              <TextBlock Text="Region" Style="{StaticResource FieldLabel}"/>
+              <ComboBox x:Name="RegionBox" Style="{StaticResource DarkComboBox}" SelectedIndex="0">
+                <ComboBoxItem Content="NA"/>
+                <ComboBoxItem Content="EU"/>
+                <ComboBoxItem Content="EU2"/>
+                <ComboBoxItem Content="PRC"/>
+                <ComboBoxItem Content="PRC2"/>
+                <ComboBoxItem Content="IN"/>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Text="Antennas" Style="{StaticResource FieldLabel}"/>
+              <ComboBox x:Name="AntCountBox" Style="{StaticResource DarkComboBox}" SelectedIndex="1">
+                <ComboBoxItem Content="1"/>
+                <ComboBoxItem Content="4"/>
+                <ComboBoxItem Content="8"/>
+              </ComboBox>
+            </StackPanel>
+          </Grid>
+          <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="8"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="ConnectBtn" Grid.Column="0" Content="Connect"
+                    Style="{StaticResource PrimaryButton}" Click="Connect_Click"/>
+            <Button x:Name="DisconnectBtn" Grid.Column="2" Content="Disconnect"
+                    Style="{StaticResource SecondaryButton}" Click="Disconnect_Click"
+                    IsEnabled="False"/>
+          </Grid>
+
+          <!-- Read-back info -->
+          <Border Background="{StaticResource Surface2Brush}"
+                  BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1"
+                  CornerRadius="6" Padding="10" Margin="0,14,0,0">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+              </Grid.RowDefinitions>
+              <TextBlock Grid.Column="0" Grid.Row="0" Text="Software"
+                         Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,0,10,3"/>
+              <TextBlock Grid.Column="1" Grid.Row="0" x:Name="VerSwText" Text="—"
+                         Foreground="{StaticResource InkBrush}" FontSize="11" FontFamily="Consolas"/>
+              <TextBlock Grid.Column="0" Grid.Row="1" Text="Hardware"
+                         Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,0,10,3"/>
+              <TextBlock Grid.Column="1" Grid.Row="1" x:Name="VerHwText" Text="—"
+                         Foreground="{StaticResource InkBrush}" FontSize="11" FontFamily="Consolas"/>
+              <TextBlock Grid.Column="0" Grid.Row="2" Text="Power range"
+                         Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,0,10,0"/>
+              <TextBlock Grid.Column="1" Grid.Row="2" x:Name="PowerRangeText" Text="—"
+                         Foreground="{StaticResource VioletBrush}" FontSize="11" FontFamily="Consolas"/>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- Antennas card -->
+      <Border Grid.Column="2" Style="{StaticResource Card}">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="ANTENNAS" Style="{StaticResource CardTitle}"
+                       Foreground="{StaticResource SkyBrush}" FontFamily="Consolas"/>
+            <TextBlock Grid.Column="1" Text="Tick to include in inventory · power in 1/100 dBm"
+                       Foreground="{StaticResource MutedSoftBrush}" FontSize="10"
+                       VerticalAlignment="Center" Margin="0,0,0,8"/>
+          </Grid>
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="240">
+            <ItemsControl x:Name="AntennaPanel" ItemTemplate="{StaticResource AntennaRowTemplate}"/>
+          </ScrollViewer>
+          <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="ApplyPowerBtn" Content="Apply Antenna Config"
+                    Style="{StaticResource PrimaryButton}" Click="ApplyPower_Click"
+                    IsEnabled="False"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         Row 2 — Inventory card with controls + tag grid
+         ════════════════════════════════════════════════════════════════════ -->
+    <Border Grid.Row="2" Style="{StaticResource Card}">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="INVENTORY" Foreground="{StaticResource EmeraldBrush}"
+                       FontFamily="Consolas" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
+            <Ellipse x:Name="ReadStatusEllipse" Width="8" Height="8" Margin="14,0,0,0"
+                     Fill="{StaticResource MutedSoftBrush}" VerticalAlignment="Center"/>
+            <TextBlock x:Name="ReadStatusText" Text="Stopped" Margin="6,0,0,0"
+                       Foreground="{StaticResource MutedBrush}" FontSize="11"
+                       FontFamily="Consolas" VerticalAlignment="Center"/>
+            <TextBlock x:Name="TagCountText" Text="0 unique" Margin="20,0,0,0"
+                       Foreground="{StaticResource VioletBrush}" FontSize="11"
+                       FontFamily="Consolas" VerticalAlignment="Center"/>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal">
+            <Button x:Name="SingleReadBtn" Content="Single Read"
+                    Style="{StaticResource SecondaryButton}" Click="SingleRead_Click"
+                    IsEnabled="False" Margin="0,0,8,0"/>
+            <Button x:Name="StartBtn" Content="Start" Style="{StaticResource PrimaryButton}"
+                    Click="StartRead_Click" IsEnabled="False" Margin="0,0,8,0"/>
+            <Button x:Name="StopBtn" Content="Stop" Style="{StaticResource DangerButton}"
+                    Click="StopRead_Click" IsEnabled="False" Margin="0,0,8,0"/>
+            <Button x:Name="ClearBtn" Content="Clear" Style="{StaticResource SecondaryButton}"
+                    Click="ClearTags_Click"/>
+          </StackPanel>
+        </Grid>
+
+        <!-- Tag grid -->
+        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6">
+          <DataGrid x:Name="TagGrid" Style="{StaticResource DarkDataGrid}" Margin="0">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="EPC" Binding="{Binding Epc}" Width="*"/>
+              <DataGridTextColumn Header="ANT" Binding="{Binding LastAnt}" Width="50"/>
+              <DataGridTextColumn Header="RSSI" Binding="{Binding LastRssi}" Width="60"/>
+              <DataGridTextColumn Header="READS" Binding="{Binding Count}" Width="70"/>
+              <DataGridTextColumn Header="LAST SEEN" Binding="{Binding LastSeenText}" Width="90"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </Border>
+      </Grid>
+    </Border>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         Footer — small log strip showing the last action / error
+         ════════════════════════════════════════════════════════════════════ -->
+    <Border Grid.Row="3" Background="{StaticResource SurfaceBrush}"
+            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+            CornerRadius="6" Padding="10,5" Margin="0,10,0,0">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="LOG" Foreground="{StaticResource MutedBrush}" FontFamily="Consolas"
+                   FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,12,0"/>
+        <TextBlock Grid.Column="1" x:Name="LogText" Text="ready."
+                   Foreground="{StaticResource InkBrush}" FontFamily="Consolas" FontSize="11"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      </Grid>
+    </Border>
+
+  </Grid>
+</Window>

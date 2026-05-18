@@ -1,0 +1,224 @@
+<Application x:Class="IdentiumReaderDemo.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+  <Application.Resources>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         Theme — colours mirror the ReaderSense renderer's dark palette
+         (defined in ReaderManagerApp/src/index.css). Keep the names and
+         hex values in sync if the renderer theme changes.
+         ════════════════════════════════════════════════════════════════════ -->
+    <SolidColorBrush x:Key="BgBrush"          Color="#0C1224"/>
+    <SolidColorBrush x:Key="SurfaceBrush"     Color="#161E38"/>
+    <SolidColorBrush x:Key="Surface2Brush"    Color="#202A4C"/>
+    <SolidColorBrush x:Key="BorderBrush"      Color="#363F64"/>
+    <SolidColorBrush x:Key="BorderSoftBrush"  Color="#2A3158"/>
+    <SolidColorBrush x:Key="InkBrush"         Color="#F0F2FA"/>
+    <SolidColorBrush x:Key="MutedBrush"       Color="#AFB9D2"/>
+    <SolidColorBrush x:Key="MutedSoftBrush"   Color="#6B7494"/>
+
+    <SolidColorBrush x:Key="VioletBrush"      Color="#A78BFA"/>
+    <SolidColorBrush x:Key="VioletDimBrush"   Color="#7C3AED"/>
+    <SolidColorBrush x:Key="VioletBgBrush"    Color="#251D49"/>
+
+    <SolidColorBrush x:Key="EmeraldBrush"     Color="#34D399"/>
+    <SolidColorBrush x:Key="EmeraldBgBrush"   Color="#0E2E22"/>
+
+    <SolidColorBrush x:Key="SkyBrush"         Color="#38BDF8"/>
+    <SolidColorBrush x:Key="SkyBgBrush"       Color="#0E2638"/>
+
+    <SolidColorBrush x:Key="AmberBrush"       Color="#FBBF24"/>
+    <SolidColorBrush x:Key="RedBrush"         Color="#F87171"/>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         Card — rounded surface container used for every section.
+         ════════════════════════════════════════════════════════════════════ -->
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background"       Value="{StaticResource SurfaceBrush}"/>
+      <Setter Property="BorderBrush"      Value="{StaticResource BorderBrush}"/>
+      <Setter Property="BorderThickness"  Value="1"/>
+      <Setter Property="CornerRadius"     Value="8"/>
+      <Setter Property="Padding"          Value="14"/>
+      <Setter Property="SnapsToDevicePixels" Value="True"/>
+    </Style>
+
+    <!-- Section heading text inside a card -->
+    <Style x:Key="CardTitle" TargetType="TextBlock">
+      <Setter Property="Foreground"       Value="{StaticResource InkBrush}"/>
+      <Setter Property="FontWeight"       Value="Bold"/>
+      <Setter Property="FontSize"         Value="13"/>
+      <Setter Property="Margin"           Value="0,0,0,10"/>
+    </Style>
+
+    <!-- Small label above a field -->
+    <Style x:Key="FieldLabel" TargetType="TextBlock">
+      <Setter Property="Foreground"       Value="{StaticResource MutedBrush}"/>
+      <Setter Property="FontSize"         Value="11"/>
+      <Setter Property="Margin"           Value="0,0,0,4"/>
+      <Setter Property="FontWeight"       Value="SemiBold"/>
+    </Style>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         TextBox — dark, monospaced for IP / power / numeric fields.
+         ════════════════════════════════════════════════════════════════════ -->
+    <Style x:Key="DarkTextBox" TargetType="TextBox">
+      <Setter Property="Background"       Value="{StaticResource Surface2Brush}"/>
+      <Setter Property="Foreground"       Value="{StaticResource InkBrush}"/>
+      <Setter Property="BorderBrush"      Value="{StaticResource BorderBrush}"/>
+      <Setter Property="BorderThickness"  Value="1"/>
+      <Setter Property="Padding"          Value="8,5"/>
+      <Setter Property="FontFamily"       Value="Consolas, 'Cascadia Mono', 'Courier New'"/>
+      <Setter Property="FontSize"         Value="12"/>
+      <Setter Property="CaretBrush"       Value="{StaticResource VioletBrush}"/>
+      <Setter Property="SelectionBrush"   Value="{StaticResource VioletDimBrush}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="4">
+              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                            VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsFocused" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VioletBrush}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         ComboBox — dark variant for Region / antenna-count selectors.
+         ════════════════════════════════════════════════════════════════════ -->
+    <Style x:Key="DarkComboBox" TargetType="ComboBox">
+      <Setter Property="Background"       Value="{StaticResource Surface2Brush}"/>
+      <Setter Property="Foreground"       Value="{StaticResource InkBrush}"/>
+      <Setter Property="BorderBrush"      Value="{StaticResource BorderBrush}"/>
+      <Setter Property="BorderThickness"  Value="1"/>
+      <Setter Property="Padding"          Value="8,4"/>
+      <Setter Property="FontFamily"       Value="Consolas, 'Cascadia Mono'"/>
+      <Setter Property="FontSize"         Value="12"/>
+    </Style>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         Buttons — primary (violet) and secondary (neutral).
+         ════════════════════════════════════════════════════════════════════ -->
+    <Style x:Key="PrimaryButton" TargetType="Button">
+      <Setter Property="Background"       Value="{StaticResource VioletBgBrush}"/>
+      <Setter Property="BorderBrush"      Value="{StaticResource VioletBrush}"/>
+      <Setter Property="Foreground"       Value="{StaticResource VioletBrush}"/>
+      <Setter Property="BorderThickness"  Value="1"/>
+      <Setter Property="Padding"          Value="14,7"/>
+      <Setter Property="FontWeight"       Value="Bold"/>
+      <Setter Property="FontSize"         Value="12"/>
+      <Setter Property="Cursor"           Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="6" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                TextElement.Foreground="{TemplateBinding Foreground}"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="#332a52"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="#1f1c45"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.4"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+      <Setter Property="Background"       Value="{StaticResource Surface2Brush}"/>
+      <Setter Property="BorderBrush"      Value="{StaticResource BorderBrush}"/>
+      <Setter Property="Foreground"       Value="{StaticResource MutedBrush}"/>
+    </Style>
+
+    <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+      <Setter Property="Background"       Value="#2a1418"/>
+      <Setter Property="BorderBrush"      Value="{StaticResource RedBrush}"/>
+      <Setter Property="Foreground"       Value="{StaticResource RedBrush}"/>
+    </Style>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         CheckBox — dark theme square with violet check accent.
+         ════════════════════════════════════════════════════════════════════ -->
+    <Style x:Key="DarkCheckBox" TargetType="CheckBox">
+      <Setter Property="Foreground"       Value="{StaticResource InkBrush}"/>
+      <Setter Property="FontSize"         Value="12"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         DataGrid — for the tag inventory table.
+         ════════════════════════════════════════════════════════════════════ -->
+    <Style x:Key="DarkDataGrid" TargetType="DataGrid">
+      <Setter Property="Background"             Value="{StaticResource SurfaceBrush}"/>
+      <Setter Property="Foreground"             Value="{StaticResource InkBrush}"/>
+      <Setter Property="BorderBrush"            Value="{StaticResource BorderBrush}"/>
+      <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource BorderSoftBrush}"/>
+      <Setter Property="VerticalGridLinesBrush"   Value="Transparent"/>
+      <Setter Property="RowBackground"          Value="{StaticResource SurfaceBrush}"/>
+      <Setter Property="AlternatingRowBackground" Value="#1A2240"/>
+      <Setter Property="HeadersVisibility"      Value="Column"/>
+      <Setter Property="AutoGenerateColumns"    Value="False"/>
+      <Setter Property="CanUserAddRows"         Value="False"/>
+      <Setter Property="CanUserDeleteRows"      Value="False"/>
+      <Setter Property="CanUserReorderColumns"  Value="False"/>
+      <Setter Property="IsReadOnly"             Value="True"/>
+      <Setter Property="GridLinesVisibility"    Value="Horizontal"/>
+      <Setter Property="FontFamily"             Value="Consolas, 'Cascadia Mono'"/>
+      <Setter Property="FontSize"               Value="11"/>
+      <Setter Property="ColumnHeaderStyle">
+        <Setter.Value>
+          <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background"   Value="{StaticResource Surface2Brush}"/>
+            <Setter Property="Foreground"   Value="{StaticResource MutedBrush}"/>
+            <Setter Property="FontWeight"   Value="Bold"/>
+            <Setter Property="FontSize"     Value="10"/>
+            <Setter Property="Padding"      Value="10,8"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="BorderBrush"  Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+          </Style>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="CellStyle">
+        <Setter.Value>
+          <Style TargetType="DataGridCell">
+            <Setter Property="Padding"     Value="10,6"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="DataGridCell">
+                  <Border Padding="{TemplateBinding Padding}" Background="Transparent">
+                    <ContentPresenter VerticalAlignment="Center"/>
+                  </Border>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+  </Application.Resources>
+</Application>
